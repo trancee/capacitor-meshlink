@@ -361,7 +361,7 @@ export interface ForgetPeerResultNotFound {
 
 export type ForgetPeerResult = ForgetPeerResultForgotten | ForgetPeerResultNotFound;
 
-export interface FoundPeerEvent {
+export interface PeerFoundEvent {
   /**
    * Indicates a peer has been discovered.
    *
@@ -403,7 +403,7 @@ export interface PeerStateChangedEvent {
   state: PeerConnectionState;
 }
 
-export interface LostPeerEvent {
+export interface PeerLostEvent {
   /**
    * Indicates a peer is no longer reachable.
    *
@@ -418,19 +418,35 @@ export interface LostPeerEvent {
   peerId: string;
 }
 
-export type PeerEventFound = FoundPeerEvent;
-export type PeerEventStateChanged = PeerStateChangedEvent;
-export type PeerEventLost = LostPeerEvent;
-export type PeerEvent = FoundPeerEvent | PeerStateChangedEvent | LostPeerEvent;
+export type PeerEvent = PeerFoundEvent | PeerStateChangedEvent | PeerLostEvent;
 
-export interface InboundMessage {
+export interface MessageReceivedEvent {
+  /**
+   * The peer that originated the message.
+   *
+   * @since 1.0.0
+   */
   originPeerId: string;
+  /**
+   * Base64-encoded message payload.
+   *
+   * @since 1.0.0
+   */
   payloadBase64: string;
-  receivedAtEpochMillis: number;
+  /**
+   * Epoch timestamp in milliseconds when the message was handled.
+   *
+   * @since 1.0.0
+   */
+  receivedAtMillis: number;
+  /**
+   * Delivery priority used for the message.
+   *
+   * @since 1.0.0
+   */
   priority: DeliveryPriority;
 }
 
-export type ReceiveEvent = InboundMessage;
 
 export interface StateEvent {
   state: MeshLinkState;
@@ -448,6 +464,22 @@ export type DiagnosticReason =
   | 'POWER_CHANGE'
   | 'SIZE_LIMIT'
   | 'TRANSPORT_CHANGE';
+
+export interface DiagnosticMetadata {
+  /**
+   * Additional diagnostic context keyed by a stable string.
+   *
+   * ```typescript
+   * const metadata: DiagnosticMetadata = {
+   *   routeId: 'route-42',
+   *   hopCount: '3',
+   * };
+   * ```
+   *
+   * @since 1.0.0
+   */
+  [key: string]: string;
+}
 
 export interface DiagnosticEvent {
   /**
@@ -483,9 +515,16 @@ export interface DiagnosticEvent {
   /**
    * Additional key/value metadata for debugging.
    *
+   * ```typescript
+   * const metadata = {
+   *   routeId: 'route-42',
+   *   hopCount: '3',
+   * };
+   * ```
+   *
    * @since 1.0.0
    */
-  metadata: Record<string, string>;
+  metadata: DiagnosticMetadata;
 }
 
 export interface MeshLinkPermissionStatus {
@@ -503,20 +542,20 @@ export interface MeshLinkPlugin extends Plugin {
     listenerFunc: (event: StateEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
-    eventName: 'receiveEvent' | 'message',
-    listenerFunc: (event: ReceiveEvent) => void,
+    eventName: 'messageReceived',
+    listenerFunc: (event: MessageReceivedEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
-    eventName: 'foundPeer',
-    listenerFunc: (event: FoundPeerEvent) => void,
+    eventName: 'peerFound',
+    listenerFunc: (event: PeerFoundEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
     eventName: 'peerStateChanged',
     listenerFunc: (event: PeerStateChangedEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
-    eventName: 'lostPeer',
-    listenerFunc: (event: LostPeerEvent) => void,
+    eventName: 'peerLost',
+    listenerFunc: (event: PeerLostEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
     eventName: 'peerEvent',

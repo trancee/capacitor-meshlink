@@ -102,10 +102,10 @@ export default config;
 <docgen-index>
 
 * [`addListener('state', ...)`](#addlistenerstate-)
-* [`addListener('message' | 'receiveEvent', ...)`](#addlistenermessage--receiveevent-)
-* [`addListener('foundPeer', ...)`](#addlistenerfoundpeer-)
+* [`addListener('messageReceived', ...)`](#addlistenermessagereceived-)
+* [`addListener('peerFound', ...)`](#addlistenerpeerfound-)
 * [`addListener('peerStateChanged', ...)`](#addlistenerpeerstatechanged-)
-* [`addListener('lostPeer', ...)`](#addlistenerlostpeer-)
+* [`addListener('peerLost', ...)`](#addlistenerpeerlost-)
 * [`addListener('peerEvent', ...)`](#addlistenerpeerevent-)
 * [`addListener('diagnosticEvent', ...)`](#addlistenerdiagnosticevent-)
 * [`create(...)`](#create)
@@ -142,32 +142,32 @@ addListener(eventName: 'state', listenerFunc: (event: StateEvent) => void) => Pr
 --------------------
 
 
-### addListener('message' | 'receiveEvent', ...)
+### addListener('messageReceived', ...)
 
 ```typescript
-addListener(eventName: 'receiveEvent' | 'message', listenerFunc: (event: ReceiveEvent) => void) => Promise<PluginListenerHandle>
+addListener(eventName: 'messageReceived', listenerFunc: (event: MessageReceivedEvent) => void) => Promise<PluginListenerHandle>
 ```
 
-| Param              | Type                                                                          |
-| ------------------ | ----------------------------------------------------------------------------- |
-| **`eventName`**    | <code>'message' \| 'receiveEvent'</code>                                      |
-| **`listenerFunc`** | <code>(event: <a href="#inboundmessage">InboundMessage</a>) =&gt; void</code> |
+| Param              | Type                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| **`eventName`**    | <code>'messageReceived'</code>                                                            |
+| **`listenerFunc`** | <code>(event: <a href="#messagereceivedevent">MessageReceivedEvent</a>) =&gt; void</code> |
 
 **Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
 
 --------------------
 
 
-### addListener('foundPeer', ...)
+### addListener('peerFound', ...)
 
 ```typescript
-addListener(eventName: 'foundPeer', listenerFunc: (event: FoundPeerEvent) => void) => Promise<PluginListenerHandle>
+addListener(eventName: 'peerFound', listenerFunc: (event: PeerFoundEvent) => void) => Promise<PluginListenerHandle>
 ```
 
 | Param              | Type                                                                          |
 | ------------------ | ----------------------------------------------------------------------------- |
-| **`eventName`**    | <code>'foundPeer'</code>                                                      |
-| **`listenerFunc`** | <code>(event: <a href="#foundpeerevent">FoundPeerEvent</a>) =&gt; void</code> |
+| **`eventName`**    | <code>'peerFound'</code>                                                      |
+| **`listenerFunc`** | <code>(event: <a href="#peerfoundevent">PeerFoundEvent</a>) =&gt; void</code> |
 
 **Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
 
@@ -190,16 +190,16 @@ addListener(eventName: 'peerStateChanged', listenerFunc: (event: PeerStateChange
 --------------------
 
 
-### addListener('lostPeer', ...)
+### addListener('peerLost', ...)
 
 ```typescript
-addListener(eventName: 'lostPeer', listenerFunc: (event: LostPeerEvent) => void) => Promise<PluginListenerHandle>
+addListener(eventName: 'peerLost', listenerFunc: (event: PeerLostEvent) => void) => Promise<PluginListenerHandle>
 ```
 
 | Param              | Type                                                                        |
 | ------------------ | --------------------------------------------------------------------------- |
-| **`eventName`**    | <code>'lostPeer'</code>                                                     |
-| **`listenerFunc`** | <code>(event: <a href="#lostpeerevent">LostPeerEvent</a>) =&gt; void</code> |
+| **`eventName`**    | <code>'peerLost'</code>                                                     |
+| **`listenerFunc`** | <code>(event: <a href="#peerlostevent">PeerLostEvent</a>) =&gt; void</code> |
 
 **Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
 
@@ -492,17 +492,17 @@ if (permissions.bluetooth !== 'granted') {
 | **`state`** | <code><a href="#meshlinkstate">MeshLinkState</a></code> |
 
 
-#### InboundMessage
+#### MessageReceivedEvent
 
-| Prop                        | Type                                                          |
-| --------------------------- | ------------------------------------------------------------- |
-| **`originPeerId`**          | <code>string</code>                                           |
-| **`payloadBase64`**         | <code>string</code>                                           |
-| **`receivedAtEpochMillis`** | <code>number</code>                                           |
-| **`priority`**              | <code><a href="#deliverypriority">DeliveryPriority</a></code> |
+| Prop                   | Type                                                          | Description                                                   | Since |
+| ---------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- | ----- |
+| **`originPeerId`**     | <code>string</code>                                           | The peer that originated the message.                         | 1.0.0 |
+| **`payloadBase64`**    | <code>string</code>                                           | Base64-encoded message payload.                               | 1.0.0 |
+| **`receivedAtMillis`** | <code>number</code>                                           | Epoch timestamp in milliseconds when the message was handled. | 1.0.0 |
+| **`priority`**         | <code><a href="#deliverypriority">DeliveryPriority</a></code> | Delivery priority used for the message.                       | 1.0.0 |
 
 
-#### FoundPeerEvent
+#### PeerFoundEvent
 
 | Prop         | Type                                                                | Description                           | Since |
 | ------------ | ------------------------------------------------------------------- | ------------------------------------- | ----- |
@@ -520,7 +520,7 @@ if (permissions.bluetooth !== 'granted') {
 | **`state`**  | <code><a href="#peerconnectionstate">PeerConnectionState</a></code> | Current peer connection state.               | 1.0.0 |
 
 
-#### LostPeerEvent
+#### PeerLostEvent
 
 | Prop         | Type                | Description                              | Since |
 | ------------ | ------------------- | ---------------------------------------- | ----- |
@@ -530,14 +530,17 @@ if (permissions.bluetooth !== 'granted') {
 
 #### DiagnosticEvent
 
-| Prop             | Type                                                              | Description                                           | Since |
-| ---------------- | ----------------------------------------------------------------- | ----------------------------------------------------- | ----- |
-| **`code`**       | <code>string</code>                                               | Stable diagnostic code for filtering and support.     | 1.0.0 |
-| **`severity`**   | <code><a href="#diagnosticseverity">DiagnosticSeverity</a></code> | Severity of the diagnostic condition.                 | 1.0.0 |
-| **`stage`**      | <code>string</code>                                               | Lifecycle stage or subsystem that emitted the event.  | 1.0.0 |
-| **`peerSuffix`** | <code>string</code>                                               | Optional peer suffix used for anonymized correlation. | 1.0.0 |
-| **`reason`**     | <code><a href="#diagnosticreason">DiagnosticReason</a></code>     | Optional machine-readable reason for the diagnostic.  | 1.0.0 |
-| **`metadata`**   | <code><a href="#record">Record</a>&lt;string, string&gt;</code>   | Additional key/value metadata for debugging.          | 1.0.0 |
+| Prop             | Type                                                              | Description                                                                                                              | Since |
+| ---------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----- |
+| **`code`**       | <code>string</code>                                               | Stable diagnostic code for filtering and support.                                                                        | 1.0.0 |
+| **`severity`**   | <code><a href="#diagnosticseverity">DiagnosticSeverity</a></code> | Severity of the diagnostic condition.                                                                                    | 1.0.0 |
+| **`stage`**      | <code>string</code>                                               | Lifecycle stage or subsystem that emitted the event.                                                                     | 1.0.0 |
+| **`peerSuffix`** | <code>string</code>                                               | Optional peer suffix used for anonymized correlation.                                                                    | 1.0.0 |
+| **`reason`**     | <code><a href="#diagnosticreason">DiagnosticReason</a></code>     | Optional machine-readable reason for the diagnostic.                                                                     | 1.0.0 |
+| **`metadata`**   | <code><a href="#diagnosticmetadata">DiagnosticMetadata</a></code> | Additional key/value metadata for debugging. ```typescript const metadata = { routeId: 'route-42', hopCount: '3', }; ``` | 1.0.0 |
+
+
+#### DiagnosticMetadata
 
 
 #### MeshLinkRuntimeSnapshot
@@ -705,11 +708,6 @@ if (permissions.bluetooth !== 'granted') {
 <code>'Uninitialized' | 'Running' | 'Paused' | 'Stopped'</code>
 
 
-#### ReceiveEvent
-
-<code><a href="#inboundmessage">InboundMessage</a></code>
-
-
 #### DeliveryPriority
 
 <code>'HIGH' | 'NORMAL' | 'LOW'</code>
@@ -722,7 +720,7 @@ if (permissions.bluetooth !== 'granted') {
 
 #### PeerEvent
 
-<code><a href="#foundpeerevent">FoundPeerEvent</a> | <a href="#peerstatechangedevent">PeerStateChangedEvent</a> | <a href="#lostpeerevent">LostPeerEvent</a></code>
+<code><a href="#peerfoundevent">PeerFoundEvent</a> | <a href="#peerstatechangedevent">PeerStateChangedEvent</a> | <a href="#peerlostevent">PeerLostEvent</a></code>
 
 
 #### DiagnosticSeverity
@@ -733,13 +731,6 @@ if (permissions.bluetooth !== 'granted') {
 #### DiagnosticReason
 
 <code>'STATE_CHANGE' | 'TRUST_FAILURE' | 'ROUTE_CHANGE' | 'DELIVERY_RETRY' | 'DELIVERY_FAILURE' | 'TRANSFER_FAILURE' | 'POWER_CHANGE' | 'SIZE_LIMIT' | 'TRANSPORT_CHANGE'</code>
-
-
-#### Record
-
-Construct a type with a set of properties K of type T
-
-<code>{ [P in K]: T; }</code>
 
 
 #### RegulatoryRegion

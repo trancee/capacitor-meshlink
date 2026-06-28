@@ -232,9 +232,8 @@ public class MeshLinkPlugin: CAPPlugin, CAPBridgedPlugin {
         messageTask = Task { [weak self] in
             guard let self else { return }
             for await message in runtime.messages {
-                let payload = self.mapReceiveEvent(message)
-                self.notifyListeners("receiveEvent", data: payload)
-                self.notifyListeners("message", data: payload)
+                let payload = self.mapMessageReceivedEvent(message)
+                self.notifyListeners("messageReceived", data: payload)
             }
         }
     }
@@ -403,16 +402,16 @@ public class MeshLinkPlugin: CAPPlugin, CAPBridgedPlugin {
     private func notifyPeerListeners(_ event: MeshLink.PeerEvent) {
         switch onEnum(of: event) {
         case .found(let found):
-            let payload = mapFoundPeerEvent(found)
-            notifyListeners("foundPeer", data: payload)
+            let payload = mapPeerFoundEvent(found)
+            notifyListeners("peerFound", data: payload)
             notifyListeners("peerEvent", data: payload)
         case .stateChanged(let changed):
             let payload = mapPeerStateChangedEvent(changed)
             notifyListeners("peerStateChanged", data: payload)
             notifyListeners("peerEvent", data: payload)
         case .lost(let lost):
-            let payload = mapLostPeerEvent(lost)
-            notifyListeners("lostPeer", data: payload)
+            let payload = mapPeerLostEvent(lost)
+            notifyListeners("peerLost", data: payload)
             notifyListeners("peerEvent", data: payload)
         }
     }
@@ -421,7 +420,7 @@ public class MeshLinkPlugin: CAPPlugin, CAPBridgedPlugin {
         ["state": mapState(state)]
     }
 
-    private func mapFoundPeerEvent(_ event: MeshLink.PeerEvent.Found) -> [String: Any] {
+    private func mapPeerFoundEvent(_ event: MeshLink.PeerEvent.Found) -> [String: Any] {
         ["kind": "Found", "peerId": event.peerId.value, "state": mapConnectionState(event.state)]
     }
 
@@ -429,26 +428,26 @@ public class MeshLinkPlugin: CAPPlugin, CAPBridgedPlugin {
         ["kind": "StateChanged", "peerId": event.peerId.value, "state": mapConnectionState(event.state)]
     }
 
-    private func mapLostPeerEvent(_ event: MeshLink.PeerEvent.Lost) -> [String: Any] {
+    private func mapPeerLostEvent(_ event: MeshLink.PeerEvent.Lost) -> [String: Any] {
         ["kind": "Lost", "peerId": event.peerId.value]
     }
 
     private func mapPeerEvent(_ event: MeshLink.PeerEvent) -> [String: Any] {
         switch onEnum(of: event) {
         case .found(let found):
-            return mapFoundPeerEvent(found)
+            return mapPeerFoundEvent(found)
         case .stateChanged(let changed):
             return mapPeerStateChangedEvent(changed)
         case .lost(let lost):
-            return mapLostPeerEvent(lost)
+            return mapPeerLostEvent(lost)
         }
     }
 
-    private func mapReceiveEvent(_ message: MeshLink.InboundMessage) -> [String: Any] {
+    private func mapMessageReceivedEvent(_ message: MeshLink.InboundMessage) -> [String: Any] {
         [
             "originPeerId": message.originPeerId.value,
             "payloadBase64": message.payload.toData().base64EncodedString(),
-            "receivedAtEpochMillis": message.receivedAtEpochMillis,
+            "receivedAtMillis": message.receivedAtEpochMillis,
             "priority": mapPriority(message.priority),
         ]
     }

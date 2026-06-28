@@ -244,9 +244,8 @@ class MeshLinkPlugin : Plugin() {
         }
         messageJob = scope.launch {
             runtime.messages.collect { message ->
-                val payload = mapReceiveEvent(message)
-                notifyListeners("receiveEvent", payload)
-                notifyListeners("message", payload)
+                val payload = mapMessageReceivedEvent(message)
+                notifyListeners("messageReceived", payload)
             }
         }
     }
@@ -391,8 +390,8 @@ class MeshLinkPlugin : Plugin() {
     private fun notifyPeerListeners(event: PeerEvent) {
         when (event) {
             is PeerEvent.Found -> {
-                val found = mapFoundPeerEvent(event)
-                notifyListeners("foundPeer", found)
+                val found = mapPeerFoundEvent(event)
+                notifyListeners("peerFound", found)
                 notifyListeners("peerEvent", mapPeerEvent(event))
             }
             is PeerEvent.StateChanged -> {
@@ -401,8 +400,8 @@ class MeshLinkPlugin : Plugin() {
                 notifyListeners("peerEvent", mapPeerEvent(event))
             }
             is PeerEvent.Lost -> {
-                val lost = mapLostPeerEvent(event)
-                notifyListeners("lostPeer", lost)
+                val lost = mapPeerLostEvent(event)
+                notifyListeners("peerLost", lost)
                 notifyListeners("peerEvent", mapPeerEvent(event))
             }
         }
@@ -412,7 +411,7 @@ class MeshLinkPlugin : Plugin() {
         return JSObject().put("state", mapState(state))
     }
 
-    private fun mapFoundPeerEvent(event: PeerEvent.Found): JSObject {
+    private fun mapPeerFoundEvent(event: PeerEvent.Found): JSObject {
         return JSObject()
             .put("kind", "Found")
             .put("peerId", event.peerId.value)
@@ -426,7 +425,7 @@ class MeshLinkPlugin : Plugin() {
             .put("state", mapPeerConnectionState(event.state))
     }
 
-    private fun mapLostPeerEvent(event: PeerEvent.Lost): JSObject {
+    private fun mapPeerLostEvent(event: PeerEvent.Lost): JSObject {
         return JSObject()
             .put("kind", "Lost")
             .put("peerId", event.peerId.value)
@@ -434,17 +433,17 @@ class MeshLinkPlugin : Plugin() {
 
     private fun mapPeerEvent(event: PeerEvent): JSObject {
         return when (event) {
-            is PeerEvent.Found -> mapFoundPeerEvent(event)
+            is PeerEvent.Found -> mapPeerFoundEvent(event)
             is PeerEvent.StateChanged -> mapPeerStateChangedEvent(event)
-            is PeerEvent.Lost -> mapLostPeerEvent(event)
+            is PeerEvent.Lost -> mapPeerLostEvent(event)
         }
     }
 
-    private fun mapReceiveEvent(message: ch.trancee.meshlink.api.InboundMessage): JSObject {
+    private fun mapMessageReceivedEvent(message: ch.trancee.meshlink.api.InboundMessage): JSObject {
         return JSObject()
             .put("originPeerId", message.originPeerId.value)
             .put("payloadBase64", Base64.encodeToString(message.payload, Base64.NO_WRAP))
-            .put("receivedAtEpochMillis", message.receivedAtEpochMillis)
+            .put("receivedAtMillis", message.receivedAtEpochMillis)
             .put("priority", mapDeliveryPriority(message.priority))
     }
 
