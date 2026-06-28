@@ -11,14 +11,69 @@
   </head>
   <body>
     <main>
-      <h1>Capacitor Test Plugin Project</h1>
+      <h1>MeshLink Plugin Demo</h1>
       <p>
-        This project can be used to test out the functionality of your plugin. Nothing in the
-        <em>example-app/</em> folder will be published to npm when using this template, so you can create away!
+        This app exercises the MeshLink Capacitor plugin lifecycle against the native runtime.
       </p>
-      <label for="echoInput">Echo Text:</label>
-      <input type="text" id="echoInput" name="echoInput" value="Hello World!" />
-      <button onclick="testEcho()">Click Me!</button>
+
+      <section>
+        <h2>Runtime config</h2>
+        <label for="appId">App ID:</label>
+        <input type="text" id="appId" name="appId" value="com.example.meshlink" />
+
+        <label for="regulatoryRegion">Regulatory region:</label>
+        <select id="regulatoryRegion" name="regulatoryRegion">
+          <option value="DEFAULT" selected>DEFAULT</option>
+          <option value="EU">EU</option>
+        </select>
+
+        <label for="powerMode">Power mode:</label>
+        <select id="powerMode" name="powerMode">
+          <option value="Automatic" selected>Automatic</option>
+          <option value="Performance">Performance</option>
+          <option value="Balanced">Balanced</option>
+          <option value="PowerSaver">PowerSaver</option>
+        </select>
+
+        <label for="retryDeadline">Retry deadline (ms):</label>
+        <input type="number" id="retryDeadline" name="retryDeadline" value="15000" min="1" />
+      </section>
+
+      <section>
+        <h2>Actions</h2>
+        <button type="button" id="createBtn">Create runtime</button>
+        <button type="button" id="checkPermissionsBtn">Check permissions</button>
+        <button type="button" id="requestPermissionsBtn">Request permissions</button>
+        <button type="button" id="startBtn">Start</button>
+        <button type="button" id="pauseBtn">Pause</button>
+        <button type="button" id="resumeBtn">Resume</button>
+        <button type="button" id="stopBtn">Stop</button>
+      </section>
+
+      <section>
+        <h2>Peer and payload</h2>
+        <label for="peerId">Peer ID:</label>
+        <input type="text" id="peerId" name="peerId" value="peer-123456" />
+
+        <label for="payload">Payload:</label>
+        <input type="text" id="payload" name="payload" value="hello mesh" />
+
+        <label for="priority">Priority:</label>
+        <select id="priority" name="priority">
+          <option value="NORMAL" selected>NORMAL</option>
+          <option value="HIGH">HIGH</option>
+          <option value="LOW">LOW</option>
+        </select>
+
+        <button type="button" id="sendBtn">Send</button>
+        <button type="button" id="forgetPeerBtn">Forget peer</button>
+        <button type="button" id="batteryBtn">Update battery</button>
+      </section>
+
+      <section>
+        <h2>Output</h2>
+        <pre id="result" aria-live="polite"></pre>
+      </section>
     </main>
 
     <script src="./js/example.js" type="module"></script>

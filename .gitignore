@@ -68,3 +68,11 @@ captures
 
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild
+
+# Local agent / workflow state
+.context/
+.bg-shell/
+.gsd/
+.tmp-yamllint/
+.specify/
+.pi/
