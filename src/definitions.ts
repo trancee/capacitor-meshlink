@@ -67,6 +67,13 @@ export type RegulatoryRegion = 'DEFAULT' | 'EU';
 
 export type PowerMode = 'Automatic' | 'Performance' | 'Balanced' | 'PowerSaver';
 
+/**
+ * Base64-encoded binary data serialized as a string for JavaScript callers.
+ *
+ * @since 1.0.0
+ */
+export type Base64 = string;
+
 export type SendFailureReason =
   | 'PAYLOAD_TOO_LARGE'
   | 'TRANSFER_TIMED_OUT'
@@ -161,7 +168,7 @@ export interface SendOptions {
    * @since 1.0.0
    * @example "SGVsbG8="
    */
-  payloadBase64: string;
+  payload: Base64;
   /**
    * Optional delivery urgency for routing.
    *
@@ -432,7 +439,7 @@ export interface MessageReceivedEvent {
    *
    * @since 1.0.0
    */
-  payloadBase64: string;
+  payload: Base64;
   /**
    * Epoch timestamp in milliseconds when the message was handled.
    *
@@ -667,7 +674,7 @@ export interface MeshLinkPlugin extends Plugin {
    * ```typescript
    * const result = await MeshLink.send({
    *   peerId: 'peer-123',
-   *   payloadBase64: 'SGVsbG8=',
+   *   payload: 'SGVsbG8=',
    *   priority: 'HIGH',
    * });
    * if (result.kind === 'NotSent') {
@@ -678,7 +685,7 @@ export interface MeshLinkPlugin extends Plugin {
    * @example
    * const result = await MeshLink.send({
    *   peerId: 'peer-123',
-   *   payloadBase64: 'SGVsbG8=',
+   *   payload: 'SGVsbG8=',
    *   priority: 'HIGH',
    * });
    */

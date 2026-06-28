@@ -127,7 +127,7 @@ class MeshLinkPlugin : Plugin() {
     @PluginMethod
     fun send(call: PluginCall) {
         val peerId = call.getString("peerId")
-        val payloadBase64 = call.getString("payloadBase64")
+        val payloadBase64 = call.getString("payload")
         val priority = call.getString("priority") ?: "NORMAL"
 
         if (peerId.isNullOrBlank()) {
@@ -135,14 +135,14 @@ class MeshLinkPlugin : Plugin() {
             return
         }
         if (payloadBase64.isNullOrBlank()) {
-            call.reject("send() requires payloadBase64")
+            call.reject("send() requires payload")
             return
         }
 
         val payload = try {
             Base64.decode(payloadBase64, Base64.DEFAULT)
         } catch (error: IllegalArgumentException) {
-            call.reject("payloadBase64 must be valid base64.", error)
+            call.reject("payload must be valid base64.", error)
             return
         }
 
@@ -442,7 +442,7 @@ class MeshLinkPlugin : Plugin() {
     private fun mapMessageReceivedEvent(message: ch.trancee.meshlink.api.InboundMessage): JSObject {
         return JSObject()
             .put("originPeerId", message.originPeerId.value)
-            .put("payloadBase64", Base64.encodeToString(message.payload, Base64.NO_WRAP))
+            .put("payload", Base64.encodeToString(message.payload, Base64.NO_WRAP))
             .put("receivedAtMillis", message.receivedAtEpochMillis)
             .put("priority", mapDeliveryPriority(message.priority))
     }

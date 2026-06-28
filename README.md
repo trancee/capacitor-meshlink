@@ -370,7 +370,7 @@ Sends a payload toward a peer using the requested delivery priority.
 ```typescript
 const result = await MeshLink.send({
   peerId: 'peer-123',
-  payloadBase64: 'SGVsbG8=',
+  payload: 'SGVsbG8=',
   priority: 'HIGH',
 });
 if (result.kind === 'NotSent') {
@@ -497,7 +497,7 @@ if (permissions.bluetooth !== 'granted') {
 | Prop                   | Type                                                          | Description                                                   | Since |
 | ---------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- | ----- |
 | **`originPeerId`**     | <code>string</code>                                           | The peer that originated the message.                         | 1.0.0 |
-| **`payloadBase64`**    | <code>string</code>                                           | Base64-encoded message payload.                               | 1.0.0 |
+| **`payload`**          | <code><a href="#base64">Base64</a></code>                     | <a href="#base64">Base64</a>-encoded message payload.         | 1.0.0 |
 | **`receivedAtMillis`** | <code>number</code>                                           | Epoch timestamp in milliseconds when the message was handled. | 1.0.0 |
 | **`priority`**         | <code><a href="#deliverypriority">DeliveryPriority</a></code> | Delivery priority used for the message.                       | 1.0.0 |
 
@@ -657,11 +657,11 @@ if (permissions.bluetooth !== 'granted') {
 
 #### SendOptions
 
-| Prop                | Type                                                          | Description                            | Since |
-| ------------------- | ------------------------------------------------------------- | -------------------------------------- | ----- |
-| **`peerId`**        | <code>string</code>                                           | The peer identifier to target.         | 1.0.0 |
-| **`payloadBase64`** | <code>string</code>                                           | Base64-encoded payload to deliver.     | 1.0.0 |
-| **`priority`**      | <code><a href="#deliverypriority">DeliveryPriority</a></code> | Optional delivery urgency for routing. | 1.0.0 |
+| Prop           | Type                                                          | Description                                              | Since |
+| -------------- | ------------------------------------------------------------- | -------------------------------------------------------- | ----- |
+| **`peerId`**   | <code>string</code>                                           | The peer identifier to target.                           | 1.0.0 |
+| **`payload`**  | <code><a href="#base64">Base64</a></code>                     | <a href="#base64">Base64</a>-encoded payload to deliver. | 1.0.0 |
+| **`priority`** | <code><a href="#deliverypriority">DeliveryPriority</a></code> | Optional delivery urgency for routing.                   | 1.0.0 |
 
 
 #### ForgetPeerResultForgotten
@@ -706,6 +706,13 @@ if (permissions.bluetooth !== 'granted') {
 #### MeshLinkState
 
 <code>'Uninitialized' | 'Running' | 'Paused' | 'Stopped'</code>
+
+
+#### Base64
+
+<a href="#base64">Base64</a>-encoded binary data serialized as a string for JavaScript callers.
+
+<code>string</code>
 
 
 #### DeliveryPriority

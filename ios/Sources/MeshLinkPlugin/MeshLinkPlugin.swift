@@ -113,14 +113,14 @@ public class MeshLinkPlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("send() requires peerId")
             return
         }
-        guard let payloadBase64 = call.getString("payloadBase64"), !payloadBase64.isEmpty else {
-            call.reject("send() requires payloadBase64")
+        guard let payloadBase64 = call.getString("payload"), !payloadBase64.isEmpty else {
+            call.reject("send() requires payload")
             return
         }
 
         let priority = call.getString("priority") ?? "NORMAL"
         guard let payload = Data(base64Encoded: payloadBase64) else {
-            call.reject("payloadBase64 must be valid base64")
+            call.reject("payload must be valid base64")
             return
         }
 
@@ -446,7 +446,7 @@ public class MeshLinkPlugin: CAPPlugin, CAPBridgedPlugin {
     private func mapMessageReceivedEvent(_ message: MeshLink.InboundMessage) -> [String: Any] {
         [
             "originPeerId": message.originPeerId.value,
-            "payloadBase64": message.payload.toData().base64EncodedString(),
+            "payload": message.payload.toData().base64EncodedString(),
             "receivedAtMillis": message.receivedAtEpochMillis,
             "priority": mapPriority(message.priority),
         ]
