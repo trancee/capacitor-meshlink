@@ -1,12 +1,28 @@
-## Created with Capacitor Create App
+# MeshLink Example App
 
-This app was created using [`@capacitor/create-app`](https://github.com/ionic-team/create-capacitor-app),
-and comes with a very minimal shell for building an app.
+Small Vite app for exercising the MeshLink Capacitor plugin against the local native runtime.
 
-### Running this example
-
-To run the provided example, you can use `npm start` command.
+## Run
 
 ```bash
-npm start
+npm install
+npm run start
 ```
+
+## Build
+
+```bash
+npm run build
+```
+
+## Android
+
+```bash
+cd android
+./gradlew clean assembleDebug
+```
+
+## Notes
+
+- The app expects the sibling `../MeshLink` checkout so Android can use the local `meshlink` module.
+- Use the on-screen controls and live log to verify runtime state, permissions, and peer events.

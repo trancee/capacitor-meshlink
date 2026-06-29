@@ -77,7 +77,7 @@ In `capacitor.config.json`:
 In `capacitor.config.ts`:
 
 ```ts
-/// <reference types="undefined" />
+/// <reference types="capacitor-meshlink" />
 
 import { CapacitorConfig } from '@capacitor/cli';
 
@@ -494,12 +494,12 @@ if (permissions.bluetooth !== 'granted') {
 
 #### MessageReceivedEvent
 
-| Prop                   | Type                                                          | Description                                                   | Since |
-| ---------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- | ----- |
-| **`originPeerId`**     | <code>string</code>                                           | The peer that originated the message.                         | 1.0.0 |
-| **`payload`**          | <code><a href="#base64">Base64</a></code>                     | <a href="#base64">Base64</a>-encoded message payload.         | 1.0.0 |
-| **`receivedAtMillis`** | <code>number</code>                                           | Epoch timestamp in milliseconds when the message was handled. | 1.0.0 |
-| **`priority`**         | <code><a href="#deliverypriority">DeliveryPriority</a></code> | Delivery priority used for the message.                       | 1.0.0 |
+| Prop                        | Type                                                          | Description                                                   | Since |
+| --------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- | ----- |
+| **`originPeerId`**          | <code>string</code>                                           | The peer that originated the message.                         | 1.0.0 |
+| **`payload`**               | <code><a href="#base64">Base64</a></code>                     | <a href="#base64">Base64</a>-encoded message payload.         | 1.0.0 |
+| **`receivedAtEpochMillis`** | <code>number</code>                                           | Epoch timestamp in milliseconds when the message was handled. | 1.0.0 |
+| **`priority`**              | <code><a href="#deliverypriority">DeliveryPriority</a></code> | Delivery priority used for the message.                       | 1.0.0 |
 
 
 #### PeerFoundEvent
@@ -705,7 +705,7 @@ if (permissions.bluetooth !== 'granted') {
 
 #### MeshLinkState
 
-<code>'Uninitialized' | 'Running' | 'Paused' | 'Stopped'</code>
+<code>'Uninitialized' | 'Configured' | 'Running' | 'Paused' | 'Stopped'</code>
 
 
 #### Base64

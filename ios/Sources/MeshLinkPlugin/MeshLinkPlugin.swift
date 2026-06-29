@@ -70,7 +70,7 @@ public class MeshLinkPlugin: CAPPlugin, CAPBridgedPlugin {
         let api = meshLink(config: config)
         runtime = api
         startCollectors(runtime: api)
-        call.resolve(["state": mapState(.uninitialized)])
+        call.resolve(["state": mapState(.configured)])
         #else
         call.unavailable("MeshLink is only available when the MeshLink framework is linked into this target.")
         #endif
@@ -113,13 +113,13 @@ public class MeshLinkPlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("send() requires peerId")
             return
         }
-        guard let payloadBase64 = call.getString("payload"), !payloadBase64.isEmpty else {
+        guard let payloadString = call.getString("payload"), !payloadString.isEmpty else {
             call.reject("send() requires payload")
             return
         }
 
         let priority = call.getString("priority") ?? "NORMAL"
-        guard let payload = Data(base64Encoded: payloadBase64) else {
+        guard let payload = Data(base64Encoded: payloadString) else {
             call.reject("payload must be valid base64")
             return
         }
@@ -330,6 +330,8 @@ public class MeshLinkPlugin: CAPPlugin, CAPBridgedPlugin {
         switch onEnum(of: value) {
         case .uninitialized:
             return "Uninitialized"
+        case .configured:
+            return "Configured"
         case .running:
             return "Running"
         case .paused:
@@ -447,7 +449,7 @@ public class MeshLinkPlugin: CAPPlugin, CAPBridgedPlugin {
         [
             "originPeerId": message.originPeerId.value,
             "payload": message.payload.toData().base64EncodedString(),
-            "receivedAtMillis": message.receivedAtEpochMillis,
+            "receivedAtEpochMillis": message.receivedAtEpochMillis,
             "priority": mapPriority(message.priority),
         ]
     }

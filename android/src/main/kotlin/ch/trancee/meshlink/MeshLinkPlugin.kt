@@ -127,20 +127,20 @@ class MeshLinkPlugin : Plugin() {
     @PluginMethod
     fun send(call: PluginCall) {
         val peerId = call.getString("peerId")
-        val payloadBase64 = call.getString("payload")
+        val payloadString = call.getString("payload")
         val priority = call.getString("priority") ?: "NORMAL"
 
         if (peerId.isNullOrBlank()) {
             call.reject("send() requires peerId")
             return
         }
-        if (payloadBase64.isNullOrBlank()) {
+        if (payloadString.isNullOrBlank()) {
             call.reject("send() requires payload")
             return
         }
 
         val payload = try {
-            Base64.decode(payloadBase64, Base64.DEFAULT)
+            Base64.decode(payloadString, Base64.DEFAULT)
         } catch (error: IllegalArgumentException) {
             call.reject("payload must be valid base64.", error)
             return
@@ -304,7 +304,8 @@ class MeshLinkPlugin : Plugin() {
 
     private fun mapState(state: MeshLinkState): String {
         return when (state) {
-            MeshLinkState.Uninitialized -> "Uninitialized"
+            MeshLinkState.Uninitialized -> if (runtime != null) "Configured" else "Uninitialized"
+            MeshLinkState.Configured -> "Configured"
             MeshLinkState.Running -> "Running"
             MeshLinkState.Paused -> "Paused"
             MeshLinkState.Stopped -> "Stopped"
@@ -443,7 +444,7 @@ class MeshLinkPlugin : Plugin() {
         return JSObject()
             .put("originPeerId", message.originPeerId.value)
             .put("payload", Base64.encodeToString(message.payload, Base64.NO_WRAP))
-            .put("receivedAtMillis", message.receivedAtEpochMillis)
+            .put("receivedAtEpochMillis", message.receivedAtEpochMillis)
             .put("priority", mapDeliveryPriority(message.priority))
     }
 

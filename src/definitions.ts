@@ -57,7 +57,7 @@ declare module '@capacitor/cli' {
 
 import type { PermissionState, Plugin, PluginListenerHandle } from '@capacitor/core';
 
-export type MeshLinkState = 'Uninitialized' | 'Running' | 'Paused' | 'Stopped';
+export type MeshLinkState = 'Uninitialized' | 'Configured' | 'Running' | 'Paused' | 'Stopped';
 
 export type DeliveryPriority = 'HIGH' | 'NORMAL' | 'LOW';
 
@@ -445,7 +445,7 @@ export interface MessageReceivedEvent {
    *
    * @since 1.0.0
    */
-  receivedAtMillis: number;
+  receivedAtEpochMillis: number;
   /**
    * Delivery priority used for the message.
    *

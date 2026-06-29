@@ -3,3 +3,14 @@ include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
 
 apply from: 'capacitor.settings.gradle'
+
+// Resolve the local MeshLink Android library when the sibling project is available.
+// This keeps the example app build working against an unpublished checkout.
+def meshLinkProject = new File(settingsDir, '../../../MeshLink')
+if (meshLinkProject.exists()) {
+    includeBuild(meshLinkProject) {
+        dependencySubstitution {
+            substitute(module('ch.trancee.meshlink:meshlink')).using(project(':meshlink'))
+        }
+    }
+}

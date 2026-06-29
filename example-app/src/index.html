@@ -2,79 +2,609 @@
 <html lang="en" dir="ltr" class="hydrated">
   <head>
     <meta charset="UTF-8" />
-    <title>Example Capacitor App</title>
+    <title>MeshLink Demo</title>
     <meta
       name="viewport"
       content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <meta name="format-detection" content="telephone=no" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f3f7ff;
+        --card: rgba(255, 255, 255, 0.9);
+        --card-border: rgba(148, 163, 184, 0.22);
+        --text: #10213a;
+        --muted: #5b6780;
+        --primary: #2457ff;
+        --primary-strong: #1637c2;
+        --success: #15803d;
+        --warning: #b45309;
+        --danger: #b91c1c;
+        --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+        --radius-md: 16px;
+        --radius-sm: 12px;
+        --dock-height: clamp(220px, 24vh, 320px);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(36, 87, 255, 0.13), transparent 26%),
+          radial-gradient(circle at top right, rgba(56, 189, 248, 0.16), transparent 20%),
+          linear-gradient(180deg, #f8fbff 0%, var(--bg) 40%, #edf4ff 100%);
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        padding-bottom: calc(var(--dock-height) + 14px);
+      }
+
+      main.shell {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 14px 0 18px;
+        display: grid;
+        gap: 12px;
+      }
+
+      .panel,
+      .status-card,
+      .dock {
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        backdrop-filter: blur(18px);
+        box-shadow: var(--shadow);
+      }
+
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #dbe7ff;
+        color: var(--primary-strong);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 3vw, 3rem);
+        line-height: 1.06;
+      }
+
+      .lead {
+        max-width: 56ch;
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.45;
+      }
+
+      .status-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .status-card {
+        border-radius: var(--radius-md);
+        padding: 12px 14px;
+      }
+
+      .status-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .status-value {
+        margin-top: 6px;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .status-value[data-tone='good'] {
+        color: var(--success);
+      }
+
+      .status-value[data-tone='warn'] {
+        color: var(--warning);
+      }
+
+      .status-value[data-tone='bad'] {
+        color: var(--danger);
+      }
+
+      .status-value[data-tone='accent'] {
+        color: var(--primary-strong);
+      }
+
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tab-button {
+        appearance: none;
+        border: 1px solid rgba(36, 87, 255, 0.15);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--primary-strong);
+        padding: 8px 12px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 120ms ease, background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+      }
+
+      .tab-button:hover {
+        transform: translateY(-1px);
+      }
+
+      .tab-button[aria-selected='true'] {
+        background: linear-gradient(135deg, var(--primary) 0%, #3a72ff 100%);
+        color: #fff;
+        box-shadow: 0 12px 24px rgba(36, 87, 255, 0.2);
+      }
+
+      .panel {
+        border-radius: var(--radius-xl);
+        padding: 16px;
+        display: grid;
+        gap: 14px;
+      }
+
+      .panel[hidden] {
+        display: none !important;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .panel-head h2 {
+        margin-top: 2px;
+        font-size: 1.05rem;
+      }
+
+      .panel-note {
+        max-width: 24ch;
+        color: var(--muted);
+        font-size: 0.82rem;
+        line-height: 1.35;
+        text-align: right;
+      }
+
+      .form-grid {
+        display: grid;
+        gap: 12px;
+      }
+
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+
+      .field label {
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .field .hint {
+        color: var(--muted);
+        font-size: 0.8rem;
+        line-height: 1.3;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        border-radius: var(--radius-sm);
+        background: rgba(255, 255, 255, 0.95);
+        color: var(--text);
+        font: inherit;
+        padding: 11px 12px;
+        outline: none;
+        transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: rgba(36, 87, 255, 0.6);
+        box-shadow: 0 0 0 4px rgba(36, 87, 255, 0.12);
+      }
+
+      select {
+        appearance: none;
+      }
+
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 14px;
+        padding: 10px 14px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease, opacity 120ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      button.primary {
+        color: white;
+        background: linear-gradient(135deg, var(--primary) 0%, #3a72ff 100%);
+        box-shadow: 0 12px 24px rgba(36, 87, 255, 0.24);
+      }
+
+      button.secondary {
+        color: var(--primary-strong);
+        background: #eaf0ff;
+      }
+
+      button.ghost {
+        color: var(--text);
+        background: rgba(15, 23, 42, 0.05);
+      }
+
+      button[disabled] {
+        cursor: wait;
+        opacity: 0.72;
+        transform: none;
+      }
+
+      .button-stack {
+        display: grid;
+        gap: 14px;
+      }
+
+      .note {
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(36, 87, 255, 0.16);
+        background: rgba(36, 87, 255, 0.06);
+        padding: 10px 12px;
+        color: #314163;
+        font-size: 0.84rem;
+        line-height: 1.35;
+      }
+
+      .dock {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 20;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 0;
+        border-radius: 28px 28px 0 0;
+        padding: 10px 12px 12px;
+        height: var(--dock-height);
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 10px;
+        overflow: hidden;
+      }
+
+      .dock-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .dock-head h2 {
+        margin-top: 2px;
+        font-size: 0.98rem;
+      }
+
+      .dock-head p {
+        color: var(--muted);
+        font-size: 0.8rem;
+        line-height: 1.3;
+      }
+
+      .log {
+        margin: 0;
+        overflow: auto;
+        border-radius: var(--radius-lg);
+        background: #0b1220;
+        color: #d7e1f3;
+        padding: 12px;
+        font-size: 0.84rem;
+        line-height: 1.4;
+        white-space: pre-wrap;
+        word-break: break-word;
+        min-height: 0;
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      @media (max-width: 860px) {
+        .status-row {
+          display: flex;
+          flex-wrap: nowrap;
+          gap: 8px;
+          overflow-x: auto;
+          padding-bottom: 2px;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+        }
+
+        .status-row::-webkit-scrollbar {
+          display: none;
+        }
+
+        .status-card {
+          flex: 0 0 108px;
+          padding: 10px 12px;
+        }
+
+        .status-label {
+          font-size: 0.68rem;
+        }
+
+        .status-value {
+          font-size: 0.92rem;
+        }
+
+        .panel {
+          padding: 10px;
+        }
+
+        .panel-head,
+        .split {
+          grid-template-columns: 1fr;
+          display: grid;
+          gap: 8px;
+        }
+
+        .panel-head h2 {
+          font-size: 1rem;
+        }
+
+        .panel-note,
+        .toolbar {
+          justify-content: flex-start;
+          text-align: left;
+        }
+
+        .form-grid {
+          gap: 10px;
+        }
+
+        .field {
+          gap: 4px;
+        }
+
+        .field label {
+          font-size: 0.84rem;
+        }
+
+        .field .hint {
+          font-size: 0.76rem;
+        }
+
+        input,
+        select,
+        textarea {
+          padding: 9px 10px;
+        }
+
+        .button-row {
+          gap: 6px;
+        }
+
+        button {
+          padding: 8px 10px;
+        }
+
+        .dock {
+          height: 28vh;
+        }
+      }
+    </style>
   </head>
   <body>
-    <main>
-      <h1>MeshLink Plugin Demo</h1>
-      <p>
-        This app exercises the MeshLink Capacitor plugin lifecycle against the native runtime.
-      </p>
+    <main class="shell">
+      <div class="status-row" aria-label="Current status">
+        <div class="status-card">
+          <div class="status-label">Bluetooth</div>
+          <div class="status-value" id="permissionState" data-tone="warn">Checking…</div>
+        </div>
+        <div class="status-card">
+          <div class="status-label">State</div>
+          <div class="status-value" id="runtimeState" data-tone="accent">Idle</div>
+        </div>
+        <div class="status-card">
+          <div class="status-label">Action</div>
+          <div class="status-value" id="lastAction" data-tone="accent">Ready</div>
+        </div>
+      </div>
 
-      <section>
-        <h2>Runtime config</h2>
-        <label for="appId">App ID:</label>
-        <input type="text" id="appId" name="appId" value="com.example.meshlink" />
+      <nav class="tabs" aria-label="Demo panels">
+        <button type="button" class="tab-button" data-tab-target="setupPanel" aria-selected="true">Setup</button>
+        <button type="button" class="tab-button" data-tab-target="permissionsPanel" aria-selected="false">Permissions</button>
+        <button type="button" class="tab-button" data-tab-target="messagingPanel" aria-selected="false">Messaging</button>
+      </nav>
 
-        <label for="regulatoryRegion">Regulatory region:</label>
-        <select id="regulatoryRegion" name="regulatoryRegion">
-          <option value="DEFAULT" selected>DEFAULT</option>
-          <option value="EU">EU</option>
-        </select>
+      <section class="panel" id="setupPanel" data-tab-panel>
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Setup</div>
+            <h2>Runtime config</h2>
+          </div>
+          <p class="panel-note">Set once, then start.</p>
+        </div>
 
-        <label for="powerMode">Power mode:</label>
-        <select id="powerMode" name="powerMode">
-          <option value="Automatic" selected>Automatic</option>
-          <option value="Performance">Performance</option>
-          <option value="Balanced">Balanced</option>
-          <option value="PowerSaver">PowerSaver</option>
-        </select>
+        <div class="form-grid">
+          <div class="field">
+            <label for="appId">App ID</label>
+            <input type="text" id="appId" name="appId" value="com.example.meshlink" />
+          </div>
 
-        <label for="retryDeadline">Retry deadline (ms):</label>
-        <input type="number" id="retryDeadline" name="retryDeadline" value="15000" min="1" />
+          <div class="field">
+            <label for="regulatoryRegion">Region</label>
+            <select id="regulatoryRegion" name="regulatoryRegion">
+              <option value="DEFAULT" selected>DEFAULT</option>
+              <option value="EU">EU</option>
+              <option value="US">US</option>
+              <option value="JP">JP</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="powerMode">Power</label>
+            <select id="powerMode" name="powerMode">
+              <option value="BALANCED" selected>BALANCED</option>
+              <option value="LOW_POWER">LOW_POWER</option>
+              <option value="HIGH_PERFORMANCE">HIGH_PERFORMANCE</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="retryDeadline">Retry deadline (ms)</label>
+            <input type="number" id="retryDeadline" name="retryDeadline" value="2000" min="100" step="100" />
+            <div class="hint">Lower values fail fast.</div>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button type="button" class="primary" id="createBtn">Create runtime</button>
+          <button type="button" class="secondary" id="startBtn">Start</button>
+          <button type="button" class="secondary" id="pauseBtn">Pause</button>
+          <button type="button" class="secondary" id="resumeBtn">Resume</button>
+          <button type="button" class="secondary" id="stopBtn">Stop</button>
+        </div>
       </section>
 
-      <section>
-        <h2>Actions</h2>
-        <button type="button" id="createBtn">Create runtime</button>
-        <button type="button" id="checkPermissionsBtn">Check permissions</button>
-        <button type="button" id="requestPermissionsBtn">Request permissions</button>
-        <button type="button" id="startBtn">Start</button>
-        <button type="button" id="pauseBtn">Pause</button>
-        <button type="button" id="resumeBtn">Resume</button>
-        <button type="button" id="stopBtn">Stop</button>
+      <section class="panel" id="permissionsPanel" data-tab-panel hidden>
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Permissions</div>
+            <h2>Permissions</h2>
+          </div>
+          <p class="panel-note">Open the Android prompt.</p>
+        </div>
+
+        <div class="note">Use the Android prompt when access is not granted.</div>
+
+        <div class="button-row">
+          <button type="button" class="secondary" id="checkPermissionsBtn">Check permissions</button>
+          <button type="button" class="primary" id="requestPermissionsBtn">Request Android permissions</button>
+        </div>
       </section>
 
-      <section>
-        <h2>Peer and payload</h2>
-        <label for="peerId">Peer ID:</label>
-        <input type="text" id="peerId" name="peerId" value="peer-123456" />
+      <section class="panel" id="messagingPanel" data-tab-panel hidden>
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Messaging</div>
+            <h2>Peers and payload</h2>
+          </div>
+          <p class="panel-note">Send or update battery state.</p>
+        </div>
 
-        <label for="payload">Payload:</label>
-        <input type="text" id="payload" name="payload" value="hello mesh" />
+        <div class="form-grid">
+          <div class="field">
+            <label for="peerId">Peer</label>
+            <select id="peerId" name="peerId">
+              <option value="" selected disabled>No peers yet</option>
+            </select>
+            <div class="hint">Auto-filled from peer events.</div>
+          </div>
 
-        <label for="priority">Priority:</label>
-        <select id="priority" name="priority">
-          <option value="NORMAL" selected>NORMAL</option>
-          <option value="HIGH">HIGH</option>
-          <option value="LOW">LOW</option>
-        </select>
+          <div class="field">
+            <label for="payload">Payload</label>
+            <input type="text" id="payload" name="payload" value="Hello MeshLink" />
+          </div>
 
-        <button type="button" id="sendBtn">Send</button>
-        <button type="button" id="forgetPeerBtn">Forget peer</button>
-        <button type="button" id="batteryBtn">Update battery</button>
-      </section>
+          <div class="field">
+            <label for="priority">Priority</label>
+            <select id="priority" name="priority">
+              <option value="NORMAL" selected>NORMAL</option>
+              <option value="HIGH">HIGH</option>
+              <option value="LOW">LOW</option>
+            </select>
+          </div>
+        </div>
 
-      <section>
-        <h2>Output</h2>
-        <pre id="result" aria-live="polite"></pre>
+        <div class="button-row">
+          <button type="button" class="primary" id="sendBtn">Send</button>
+          <button type="button" class="secondary" id="forgetPeerBtn">Forget</button>
+          <button type="button" class="secondary" id="batteryBtn">Battery</button>
+        </div>
       </section>
     </main>
+
+    <section class="dock" aria-label="Events panel">
+      <div class="dock-head">
+        <div>
+          <div class="eyebrow">Log</div>
+          <h2>Live</h2>
+          <p>Log.</p>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="ghost" id="clearLogBtn">Clear</button>
+        </div>
+      </div>
+      <pre id="result" class="log" aria-live="polite">Ready. Interact above and the latest events will appear here.</pre>
+    </section>
 
     <script src="./js/example.js" type="module"></script>
   </body>

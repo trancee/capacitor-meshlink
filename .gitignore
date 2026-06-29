@@ -76,3 +76,5 @@ captures
 .tmp-yamllint/
 .specify/
 .pi/
+
+.kotlin/
