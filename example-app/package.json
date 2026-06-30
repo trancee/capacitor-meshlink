@@ -10,7 +10,8 @@
   "scripts": {
     "start": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "smoke": "python3 scripts/smoke-helper.py"
   },
   "dependencies": {
     "@capacitor/core": "latest",

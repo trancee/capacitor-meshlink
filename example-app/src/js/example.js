@@ -7,6 +7,8 @@ const lastActionEl = document.getElementById('lastAction');
 const tabButtons = Array.from(document.querySelectorAll('[data-tab-target]'));
 const tabPanels = Array.from(document.querySelectorAll('[data-tab-panel]'));
 const peerSelectEl = document.getElementById('peerId');
+const runtimeConfigEl = document.getElementById('runtimeConfig');
+const runtimeConfigToggleEl = document.getElementById('runtimeConfigToggle');
 const knownPeers = new Set();
 let lastLoggedState = null;
 let lastStateSnapshot = null;
@@ -319,5 +321,12 @@ const init = async () => {
 
 window.addEventListener('DOMContentLoaded', () => {
   activateTab('setupPanel');
+  runtimeConfigToggleEl?.addEventListener('click', () => {
+    const willOpen = runtimeConfigEl?.hidden;
+    if (runtimeConfigEl) {
+      runtimeConfigEl.hidden = !willOpen;
+    }
+    runtimeConfigToggleEl.setAttribute('aria-expanded', String(Boolean(willOpen)));
+  });
   void init();
 });

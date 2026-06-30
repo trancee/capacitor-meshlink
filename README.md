@@ -97,6 +97,37 @@ export default config;
 
 </docgen-config>
 
+## Smoke test
+
+Use the example app’s smoke helper to verify either a two-device end-to-end flow or every connected adb device at once.
+
+Two-device mode:
+
+```bash
+cd example-app
+npm run smoke -- --target 29 --peer 1f1dad34
+```
+
+All-connected mode:
+
+```bash
+cd example-app
+npm run smoke -- --all-connected
+```
+
+Subset mode:
+
+```bash
+cd example-app
+npm run smoke -- --all-connected --devices 29,1f1dad34
+```
+
+Two-device mode installs the debug APK on both devices, brings the peer up first, then runs the target through permissions, runtime creation, mesh start, peer discovery, and send. All-connected mode installs on every connected adb device in parallel, starts the mesh on all of them, waits for peer discovery, then sends to each discovered peer one by one and prints a summary table plus a send-attempt table.
+
+In both modes, the final success gate is the receiver’s live `messageReceived` log entry; `DELIVERY_SUCCEEDED` diagnostics are supporting evidence, not the gate itself.
+
+Use adb transport IDs or serials from `adb devices -l` for `--target` and `--peer`, and `--devices` to narrow the all-connected run.
+
 ## API
 
 <docgen-index>

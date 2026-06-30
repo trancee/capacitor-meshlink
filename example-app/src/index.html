@@ -204,6 +204,46 @@
         text-align: right;
       }
 
+      .config-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 0;
+        background: transparent;
+        color: var(--text);
+        padding: 0;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .config-toggle-icon {
+        display: inline-block;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1;
+        transition: transform 120ms ease;
+      }
+
+      .config-toggle[aria-expanded='true'] .config-toggle-icon {
+        transform: rotate(180deg);
+      }
+
+      .runtime-config {
+        border: 1px solid rgba(36, 87, 255, 0.12);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.76);
+        padding: 12px 14px 14px;
+      }
+
+      .runtime-config[hidden] {
+        display: none !important;
+      }
+
+      .runtime-config .form-grid {
+        margin-top: 0;
+      }
+
       .form-grid {
         display: grid;
         gap: 12px;
@@ -488,40 +528,52 @@
         <div class="panel-head">
           <div>
             <div class="eyebrow">Setup</div>
-            <h2>Runtime config</h2>
+            <h2>
+              <button
+                type="button"
+                class="config-toggle"
+                id="runtimeConfigToggle"
+                aria-expanded="false"
+                aria-controls="runtimeConfig"
+              >
+                <span class="config-toggle-label">Runtime config</span>
+                <span class="config-toggle-icon" aria-hidden="true">▾</span>
+              </button>
+            </h2>
           </div>
-          <p class="panel-note">Set once, then start.</p>
         </div>
 
-        <div class="form-grid">
-          <div class="field">
-            <label for="appId">App ID</label>
-            <input type="text" id="appId" name="appId" value="com.example.meshlink" />
-          </div>
+        <div class="runtime-config" id="runtimeConfig" hidden>
+          <div class="form-grid">
+            <div class="field">
+              <label for="appId">App ID</label>
+              <input type="text" id="appId" name="appId" value="com.example.meshlink" />
+            </div>
 
-          <div class="field">
-            <label for="regulatoryRegion">Region</label>
-            <select id="regulatoryRegion" name="regulatoryRegion">
-              <option value="DEFAULT" selected>DEFAULT</option>
-              <option value="EU">EU</option>
-              <option value="US">US</option>
-              <option value="JP">JP</option>
-            </select>
-          </div>
+            <div class="field">
+              <label for="regulatoryRegion">Region</label>
+              <select id="regulatoryRegion" name="regulatoryRegion">
+                <option value="DEFAULT" selected>DEFAULT</option>
+                <option value="EU">EU</option>
+                <option value="US">US</option>
+                <option value="JP">JP</option>
+              </select>
+            </div>
 
-          <div class="field">
-            <label for="powerMode">Power</label>
-            <select id="powerMode" name="powerMode">
-              <option value="BALANCED" selected>BALANCED</option>
-              <option value="LOW_POWER">LOW_POWER</option>
-              <option value="HIGH_PERFORMANCE">HIGH_PERFORMANCE</option>
-            </select>
-          </div>
+            <div class="field">
+              <label for="powerMode">Power</label>
+              <select id="powerMode" name="powerMode">
+                <option value="Automatic" selected>Automatic</option>
+                <option value="Balanced">Balanced</option>
+                <option value="Performance">Performance</option>
+              </select>
+            </div>
 
-          <div class="field">
-            <label for="retryDeadline">Retry deadline (ms)</label>
-            <input type="number" id="retryDeadline" name="retryDeadline" value="2000" min="100" step="100" />
-            <div class="hint">Lower values fail fast.</div>
+            <div class="field">
+              <label for="retryDeadline">Retry deadline (ms)</label>
+              <input type="number" id="retryDeadline" name="retryDeadline" value="2000" min="100" step="100" />
+              <div class="hint">Lower values fail fast.</div>
+            </div>
           </div>
         </div>
 
