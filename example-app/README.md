@@ -52,7 +52,7 @@ npm run smoke -- --all-connected --devices 29,1f1dad34
 
 Two-device mode installs the debug APK on both devices, brings the peer up first, then runs the target through permissions, runtime creation, mesh start, peer discovery, and send. All-connected mode installs on every USB-connected adb device in parallel by default, starts the mesh on all of them, waits for peer discovery, then sends to each discovered peer one by one and prints a summary table plus a send-attempt table.
 
-In both modes, the final success gate is the receiver’s live `messageReceived` log entry; diagnostic `DELIVERY_SUCCEEDED` is supporting evidence, not the gate itself.
+In both modes, the final success gate is the receiver’s live `message` log entry; diagnostic `DELIVERY_SUCCEEDED` is supporting evidence, not the gate itself.
 
 ## Notes
 

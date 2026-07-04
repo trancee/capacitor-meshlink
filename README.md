@@ -105,33 +105,33 @@ Two-device mode:
 
 ```bash
 cd example-app
-npm run smoke -- --target 29 --peer 1f1dad34
+bun run smoke -- --target 29 --peer 1f1dad34
 ```
 
 All-connected mode:
 
 ```bash
 cd example-app
-npm run smoke -- --all-connected
+bun run smoke -- --all-connected
 ```
 
 Optional remote devices:
 
 ```bash
 cd example-app
-npm run smoke -- --all-connected --include-remote
+bun run smoke -- --all-connected --include-remote
 ```
 
 Subset mode:
 
 ```bash
 cd example-app
-npm run smoke -- --all-connected --devices 29,1f1dad34
+bun run smoke -- --all-connected --devices 29,1f1dad34
 ```
 
 Two-device mode installs the debug APK on both devices, brings the peer up first, then runs the target through permissions, runtime creation, mesh start, peer discovery, and send. All-connected mode installs on every USB-connected adb device in parallel by default, starts the mesh on all of them, waits for peer discovery, then sends to each discovered peer one by one and prints a summary table plus a send-attempt table.
 
-In both modes, the final success gate is the receiver’s live `messageReceived` log entry; `DELIVERY_SUCCEEDED` diagnostics are supporting evidence, not the gate itself.
+In both modes, the final success gate is the receiver’s live `message` log entry; `DELIVERY_SUCCEEDED` diagnostics are supporting evidence, not the gate itself.
 
 Use adb transport IDs or serials from `adb devices -l` for `--target` and `--peer`, and `--devices` to narrow the all-connected run.
 
@@ -140,10 +140,10 @@ Use adb transport IDs or serials from `adb devices -l` for `--target` and `--pee
 <docgen-index>
 
 * [`addListener('state', ...)`](#addlistenerstate-)
-* [`addListener('messageReceived', ...)`](#addlistenermessagereceived-)
-* [`addListener('peerFound', ...)`](#addlistenerpeerfound-)
+* [`addListener('message', ...)`](#addlistenermessage-)
+* [`addListener('found', ...)`](#addlistenerfound-)
 * [`addListener('peerStateChanged', ...)`](#addlistenerpeerstatechanged-)
-* [`addListener('peerLost', ...)`](#addlistenerpeerlost-)
+* [`addListener('lost', ...)`](#addlistenerlost-)
 * [`addListener('peerEvent', ...)`](#addlistenerpeerevent-)
 * [`addListener('diagnosticEvent', ...)`](#addlistenerdiagnosticevent-)
 * [`create(...)`](#create)
@@ -180,15 +180,15 @@ addListener(eventName: 'state', listenerFunc: (event: StateEvent) => void) => Pr
 --------------------
 
 
-### addListener('messageReceived', ...)
+### addListener('message', ...)
 
 ```typescript
-addListener(eventName: 'messageReceived', listenerFunc: (event: MessageReceivedEvent) => void) => Promise<PluginListenerHandle>
+addListener(eventName: 'message', listenerFunc: (event: MessageReceivedEvent) => void) => Promise<PluginListenerHandle>
 ```
 
 | Param              | Type                                                                                      |
 | ------------------ | ----------------------------------------------------------------------------------------- |
-| **`eventName`**    | <code>'messageReceived'</code>                                                            |
+| **`eventName`**    | <code>'message'</code>                                                                    |
 | **`listenerFunc`** | <code>(event: <a href="#messagereceivedevent">MessageReceivedEvent</a>) =&gt; void</code> |
 
 **Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
@@ -196,15 +196,15 @@ addListener(eventName: 'messageReceived', listenerFunc: (event: MessageReceivedE
 --------------------
 
 
-### addListener('peerFound', ...)
+### addListener('found', ...)
 
 ```typescript
-addListener(eventName: 'peerFound', listenerFunc: (event: PeerFoundEvent) => void) => Promise<PluginListenerHandle>
+addListener(eventName: 'found', listenerFunc: (event: PeerFoundEvent) => void) => Promise<PluginListenerHandle>
 ```
 
 | Param              | Type                                                                          |
 | ------------------ | ----------------------------------------------------------------------------- |
-| **`eventName`**    | <code>'peerFound'</code>                                                      |
+| **`eventName`**    | <code>'found'</code>                                                          |
 | **`listenerFunc`** | <code>(event: <a href="#peerfoundevent">PeerFoundEvent</a>) =&gt; void</code> |
 
 **Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
@@ -228,15 +228,15 @@ addListener(eventName: 'peerStateChanged', listenerFunc: (event: PeerStateChange
 --------------------
 
 
-### addListener('peerLost', ...)
+### addListener('lost', ...)
 
 ```typescript
-addListener(eventName: 'peerLost', listenerFunc: (event: PeerLostEvent) => void) => Promise<PluginListenerHandle>
+addListener(eventName: 'lost', listenerFunc: (event: PeerLostEvent) => void) => Promise<PluginListenerHandle>
 ```
 
 | Param              | Type                                                                        |
 | ------------------ | --------------------------------------------------------------------------- |
-| **`eventName`**    | <code>'peerLost'</code>                                                     |
+| **`eventName`**    | <code>'lost'</code>                                                         |
 | **`listenerFunc`** | <code>(event: <a href="#peerlostevent">PeerLostEvent</a>) =&gt; void</code> |
 
 **Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>

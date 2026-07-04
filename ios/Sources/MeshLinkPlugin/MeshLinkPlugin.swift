@@ -233,7 +233,7 @@ public class MeshLinkPlugin: CAPPlugin, CAPBridgedPlugin {
             guard let self else { return }
             for await message in runtime.messages {
                 let payload = self.mapMessageReceivedEvent(message)
-                self.notifyListeners("messageReceived", data: payload)
+                self.notifyListeners("message", data: payload)
             }
         }
     }
@@ -405,7 +405,7 @@ public class MeshLinkPlugin: CAPPlugin, CAPBridgedPlugin {
         switch onEnum(of: event) {
         case .found(let found):
             let payload = mapPeerFoundEvent(found)
-            notifyListeners("peerFound", data: payload)
+            notifyListeners("found", data: payload)
             notifyListeners("peerEvent", data: payload)
         case .stateChanged(let changed):
             let payload = mapPeerStateChangedEvent(changed)
@@ -413,7 +413,7 @@ public class MeshLinkPlugin: CAPPlugin, CAPBridgedPlugin {
             notifyListeners("peerEvent", data: payload)
         case .lost(let lost):
             let payload = mapPeerLostEvent(lost)
-            notifyListeners("peerLost", data: payload)
+            notifyListeners("lost", data: payload)
             notifyListeners("peerEvent", data: payload)
         }
     }

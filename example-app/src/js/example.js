@@ -183,12 +183,12 @@ const installListeners = async () => {
       }
     }
 
-    if (name === 'peerFound') {
+    if (name === 'found') {
       const peerId = event?.peerId ?? event?.id ?? event?.peer?.id;
       upsertPeer(peerId);
     }
 
-    if (name === 'peerLost') {
+    if (name === 'lost') {
       const peerId = event?.peerId ?? event?.id ?? event?.peer?.id;
       removePeer(peerId);
     }
@@ -197,10 +197,10 @@ const installListeners = async () => {
   };
 
   void MeshLink.addListener('state', logEvent('state'));
-  void MeshLink.addListener('messageReceived', logEvent('messageReceived'));
-  void MeshLink.addListener('peerFound', logEvent('peerFound'));
+  void MeshLink.addListener('message', logEvent('message'));
+  void MeshLink.addListener('found', logEvent('found'));
   void MeshLink.addListener('peerStateChanged', logEvent('peerStateChanged'));
-  void MeshLink.addListener('peerLost', logEvent('peerLost'));
+  void MeshLink.addListener('lost', logEvent('lost'));
   void MeshLink.addListener('peerEvent', logEvent('peerEvent'));
   void MeshLink.addListener('diagnosticEvent', logEvent('diagnosticEvent'));
 };
@@ -294,10 +294,13 @@ const init = async () => {
   });
 
   wireButton('batteryBtn', async () => {
+    const level = Number(document.getElementById('batteryLevel').value);
+    const isCharging = document.getElementById('batteryCharging').value === 'true';
+
     await runAction('updateBattery', () =>
       MeshLink.updateBattery({
-        level: 0.5,
-        isCharging: false,
+        level,
+        isCharging,
       }),
     );
   });

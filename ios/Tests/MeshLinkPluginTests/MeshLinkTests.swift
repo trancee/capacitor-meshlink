@@ -2,14 +2,19 @@ import XCTest
 @testable import MeshLinkPlugin
 
 class MeshLinkTests: XCTestCase {
-    func testEcho() {
-        // This is an example of a functional test case for a plugin.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+    func testPluginRegistersExpectedBridgeContract() {
+        // Verifies the Capacitor bridge metadata stays in sync with `src/definitions.ts`
+        // without requiring the native MeshLink framework to be linked.
+        let plugin = MeshLinkPlugin()
 
-        let implementation = MeshLink()
-        let value = "Hello, World!"
-        let result = implementation.echo(value)
+        XCTAssertEqual(plugin.jsName, "MeshLink")
 
-        XCTAssertEqual(value, result)
+        let methodNames = Set(plugin.pluginMethods.map { $0.name })
+        let expectedMethodNames: Set<String> = [
+            "create", "start", "pause", "resume", "stop",
+            "send", "forgetPeer", "updateBattery",
+            "checkPermissions", "requestPermissions",
+        ]
+        XCTAssertEqual(methodNames, expectedMethodNames)
     }
 }

@@ -245,7 +245,7 @@ class MeshLinkPlugin : Plugin() {
         messageJob = scope.launch {
             runtime.messages.collect { message ->
                 val payload = mapMessageReceivedEvent(message)
-                notifyListeners("messageReceived", payload)
+                notifyListeners("message", payload)
             }
         }
     }
@@ -392,7 +392,7 @@ class MeshLinkPlugin : Plugin() {
         when (event) {
             is PeerEvent.Found -> {
                 val found = mapPeerFoundEvent(event)
-                notifyListeners("peerFound", found)
+                notifyListeners("found", found)
                 notifyListeners("peerEvent", mapPeerEvent(event))
             }
             is PeerEvent.StateChanged -> {
@@ -402,7 +402,7 @@ class MeshLinkPlugin : Plugin() {
             }
             is PeerEvent.Lost -> {
                 val lost = mapPeerLostEvent(event)
-                notifyListeners("peerLost", lost)
+                notifyListeners("lost", lost)
                 notifyListeners("peerEvent", mapPeerEvent(event))
             }
         }

@@ -479,7 +479,7 @@ def base64_payload(message: str) -> str:
     return base64.b64encode(message.encode("utf-8")).decode("ascii")
 
 
-PEER_EVENT_LINE_RE = re.compile(r'^\[\d{1,2}:\d{2}:\d{2}\]\s+(peerEvent|peerFound|peerStateChanged|peerLost)\s*$')
+PEER_EVENT_LINE_RE = re.compile(r'^\[\d{1,2}:\d{2}:\d{2}\]\s+(peerEvent|found|peerStateChanged|lost)\s*$')
 
 
 def peer_states_from_result(result: str) -> dict[str, str]:
@@ -511,9 +511,9 @@ def peer_states_from_result(result: str) -> dict[str, str]:
         if not isinstance(peer_id, str) or not peer_id:
             return
 
-        if event_name == "peerLost" or kind == "Lost":
+        if event_name == "lost" or kind == "Lost":
             active.pop(peer_id, None)
-        elif event_name in {"peerEvent", "peerFound", "peerStateChanged"} and isinstance(state, str):
+        elif event_name in {"peerEvent", "found", "peerStateChanged"} and isinstance(state, str):
             if state == "CONNECTED":
                 active[peer_id] = state
             elif state == "DISCONNECTED":
@@ -590,7 +590,7 @@ def peer_ids_from_ui(ui: UiState) -> set[str]:
 
 
 def message_received_count(result: str) -> int:
-    return len(re.findall(r"\bmessageReceived\b", result))
+    return len(re.findall(r"\bmessage\b", result))
 
 
 def result_tail(result: str, limit: int = 240) -> str:
@@ -599,7 +599,7 @@ def result_tail(result: str, limit: int = 240) -> str:
     return result[-limit:]
 
 
-def focus_result_lines(result: str, keywords: tuple[str, ...] = ("messageReceived", "diagnosticEvent", "peerEvent", "peerStateChanged", "peerFound", "peerLost", "HOP", "ROUTE", "DELIVERY", "Sent")) -> str:
+def focus_result_lines(result: str, keywords: tuple[str, ...] = ("message", "diagnosticEvent", "peerEvent", "peerStateChanged", "found", "lost", "HOP", "ROUTE", "DELIVERY", "Sent")) -> str:
     focused = [line for line in result.splitlines() if any(keyword in line for keyword in keywords)]
     if focused:
         return "\n".join(focused[:120])
@@ -958,7 +958,7 @@ def wait_for_receiver_delivery(
         if len(hits) > 1:
             return "", f"ambiguous delivery: receivers={', '.join(serial for serial, _ in hits)}"
         time.sleep(1)
-    return "", f"messageReceived not observed within {timeout_s}s"
+    return "", f"message not observed within {timeout_s}s"
 
 
 def sanitize_token(text: str) -> str:
@@ -999,14 +999,14 @@ def wait_for_receiver_delivery_by_payload(
                 result = device.dump_ui().fields.get("result", "")
             except SmokeError:
                 continue
-            if result != baselines.get(device.identifier, "") and "messageReceived" in result and expected_payload_b64 in result:
+            if result != baselines.get(device.identifier, "") and re.search(r"\bmessage\b", result) and expected_payload_b64 in result:
                 hits.append(device.identifier)
         if len(hits) == 1:
             return hits[0], None
         if len(hits) > 1:
             return "", f"ambiguous delivery: receivers={', '.join(hits)}"
         time.sleep(1)
-    return "", f"messageReceived not observed within {timeout_s}s"
+    return "", f"message not observed within {timeout_s}s"
 
 
 def prepare_device(device: Device, apk: Path) -> DeviceReport:
@@ -1107,10 +1107,10 @@ def run_pair_mode(target_serial: str, peer_serial: str, apk: Path) -> int:
                 break
             time.sleep(1)
         else:
-            raise SmokeError(f"[{peer.identifier}] messageReceived not observed within 20s")
+            raise SmokeError(f"[{peer.identifier}] message not observed within 20s")
 
         print(f"Pair smoke success: target={target.identifier} peer={peer.identifier} peerId={report_peer_id}")
-        print("Final gate: receiver log contained messageReceived")
+        print("Final gate: receiver log contained message")
         return 0
     except SmokeError as exc:
         report_note = str(exc)

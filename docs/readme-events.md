@@ -3,23 +3,23 @@
 | Listener | Payload | Notes |
 | --- | --- | --- |
 | `state` | `StateEvent` | Emits the current `MeshLinkState` as `{ state }`. |
-| `messageReceived` | `MessageReceivedEvent` | Emits received peer data as `{ originPeerId, payload, receivedAtEpochMillis, priority }`. |
-| `peerFound` | `PeerFoundEvent` | Emits `{ kind: 'Found', peerId, state }` when a peer becomes visible. |
+| `message` | `MessageReceivedEvent` | Emits received peer data as `{ originPeerId, payload, receivedAtEpochMillis, priority }`. |
+| `found` | `PeerFoundEvent` | Emits `{ kind: 'Found', peerId, state }` when a peer becomes visible. |
 | `peerStateChanged` | `PeerStateChangedEvent` | Emits `{ kind: 'StateChanged', peerId, state }` when a visible peer changes state. |
-| `peerLost` | `PeerLostEvent` | Emits `{ kind: 'Lost', peerId }` when a peer leaves view. |
+| `lost` | `PeerLostEvent` | Emits `{ kind: 'Lost', peerId }` when a peer leaves view. |
 | `peerEvent` | `PeerEvent` | Generic union of peer lifecycle events for shared handlers. |
 | `diagnosticEvent` | `DiagnosticEvent` | Emits operator-facing runtime diagnostics. |
 
 ### Listener examples
 
 ```ts
-await MeshLink.addListener('messageReceived', (event) => {
+await MeshLink.addListener('message', (event) => {
   console.log('message from', event.originPeerId, event.receivedAtEpochMillis);
 });
 ```
 
 ```ts
-await MeshLink.addListener('peerFound', (event) => {
+await MeshLink.addListener('found', (event) => {
   console.log('found peer', event.peerId, event.state);
 });
 ```
@@ -31,7 +31,7 @@ await MeshLink.addListener('peerStateChanged', (event) => {
 ```
 
 ```ts
-await MeshLink.addListener('peerLost', (event) => {
+await MeshLink.addListener('lost', (event) => {
   console.log('lost peer', event.peerId);
 });
 ```

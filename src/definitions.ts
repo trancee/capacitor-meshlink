@@ -549,11 +549,11 @@ export interface MeshLinkPlugin extends Plugin {
     listenerFunc: (event: StateEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
-    eventName: 'messageReceived',
+    eventName: 'message',
     listenerFunc: (event: MessageReceivedEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
-    eventName: 'peerFound',
+    eventName: 'found',
     listenerFunc: (event: PeerFoundEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
@@ -561,7 +561,7 @@ export interface MeshLinkPlugin extends Plugin {
     listenerFunc: (event: PeerStateChangedEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
-    eventName: 'peerLost',
+    eventName: 'lost',
     listenerFunc: (event: PeerLostEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
